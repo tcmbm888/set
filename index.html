@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mystery of Sets | Misteri Set - Form 1 Math RPG</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito for cute, friendly storybook readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --ink-dark: #2D3142;
+      --mint-primary: #38B000;
+      --sky-accent: #00B4D8;
+      --gold-star: #FFB703;
+      --coral-soft: #FF6B6B;
+      --purple-magic: #8338EC;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #E0F7FA 0%, #FFF8E7 50%, #E8F5E9 100%);
+      color: var(--ink-dark);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Cute Cartoon Card & Button Shadows */
+    .cartoon-card {
+      background: #FFFFFF;
+      border: 4px solid #2D3142;
+      border-radius: 28px;
+      box-shadow: 0 8px 0 #2D3142;
+    }
+
+    .cartoon-card-sm {
+      background: #FFFFFF;
+      border: 3px solid #2D3142;
+      border-radius: 20px;
+      box-shadow: 0 5px 0 #2D3142;
+    }
+
+    .cartoon-btn {
+      border: 3px solid #2D3142;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #2D3142;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .cartoon-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #2D3142;
+    }
+
+    .cartoon-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #2D3142;
+    }
+
+    .cartoon-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Gender Card Animations */
+    .gender-card {
+      border: 4px solid #CBD5E1;
+      border-radius: 24px;
+      background: #F8FAFC;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .gender-card:hover {
+      transform: translateY(-4px);
+      border-color: #94A3B8;
+    }
+
+    .gender-card.selected-boy {
+      border-color: #0284C7;
+      background: #E0F2FE;
+      box-shadow: 0 6px 0 #0284C7;
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .gender-card.selected-girl {
+      border-color: #DB2777;
+      background: #FCE7F3;
+      box-shadow: 0 6px 0 #DB2777;
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .animate-bounce-slow {
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(255, 183, 3, 0); }
+    }
+
+    .pulse-hint {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    /* Game Canvas Wrapper */
+    #game-canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 64vh;
+      border: 4px solid #2D3142;
+      border-radius: 24px;
+      box-shadow: 0 8px 0 #2D3142;
+      overflow: hidden;
+      background: #8ED081;
+    }
+
+    @media (max-width: 640px) {
+      #game-canvas-container {
+        aspect-ratio: 4 / 3;
+        max-height: 52vh;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Custom Scrollbar for Modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- ========================================================= -->
+  <!-- TOP UTILITY BAR (LANGUAGE TOGGLE & SOUND)                -->
+  <!-- ========================================================= -->
+  <header class="w-full max-w-5xl flex items-center justify-between mb-3 px-1">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-amber-400 border-3 border-[#2D3142] shadow-[0_3px_0_#2D3142] text-xl">
+        🔍
+      </span>
+      <div>
+        <span class="font-display font-bold text-base sm:text-lg text-[#2D3142] block leading-tight" data-i18n="appBadge">
+          KSSM Math • Form 1
+        </span>
+        <span class="text-xs font-extrabold text-emerald-700 tracking-wide uppercase" data-i18n="chapterBadge">
+          Chapter 11: Introduction to Set
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Sound Toggle -->
+      <button id="btn-sound" onclick="toggleSound()" class="cartoon-btn bg-white px-3 py-2 text-sm sm:text-base font-extrabold flex items-center gap-1.5" title="Toggle Sound">
+        <span id="sound-icon">🔊</span>
+      </button>
+
+      <!-- Instant Bilingual Toggle EN / BM -->
+      <button id="btn-lang" onclick="toggleLanguage()" class="cartoon-btn bg-amber-300 hover:bg-amber-400 px-3.5 py-2 text-sm sm:text-base font-display font-bold flex items-center gap-2">
+        <span>🌐</span>
+        <span id="lang-label">EN / BM</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 1: REGISTRATION & CHARACTER CREATION               -->
+  <!-- ========================================================= -->
+  <main id="screen-register" class="w-full max-w-2xl cartoon-card p-5 sm:p-8 my-auto transition-all">
+    <div class="text-center mb-6">
+      <div class="inline-block bg-purple-100 border-2 border-purple-400 text-purple-800 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2" data-i18n="welcomePill">
+        ✨ Interactive 2D Detective RPG ✨
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#2D3142] tracking-tight" data-i18n="gameTitle">
+        Mystery of Sets
+      </h1>
+      <p class="text-sm sm:text-base font-bold text-slate-600 mt-1" data-i18n="gameSubtitle">
+        Solve the 5 Sacred Set Clues to unlock the Academy Treasure!
+      </p>
+    </div>
+
+    <!-- Form Fields -->
+    <div class="space-y-5">
+      <!-- Name & Class Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="input-name" class="block font-display font-bold text-sm sm:text-base mb-1.5 text-[#2D3142]" data-i18n="labelName">
+            Detective Name
+          </label>
+          <input
+            id="input-name"
+            type="text"
+            maxlength="24"
+            placeholder="e.g. Aiman / Siti"
+            class="w-full px-4 py-3 rounded-2xl border-3 border-[#2D3142] bg-amber-50/60 font-bold text-base focus:outline-none focus:bg-white focus:ring-4 focus:ring-amber-300"
+          />
+        </div>
+        <div>
+          <label for="input-class" class="block font-display font-bold text-sm sm:text-base mb-1.5 text-[#2D3142]" data-i18n="labelClass">
+            Class (Form 1)
+          </label>
+          <input
+            id="input-class"
+            type="text"
+            maxlength="20"
+            placeholder="e.g. 1 Amanah / 1 Bestari"
+            class="w-full px-4 py-3 rounded-2xl border-3 border-[#2D3142] bg-sky-50/60 font-bold text-base focus:outline-none focus:bg-white focus:ring-4 focus:ring-sky-300"
+          />
+        </div>
+      </div>
+
+      <!-- Gender Selection with Cute Boy & Girl Diagrams -->
+      <div>
+        <label class="block font-display font-bold text-sm sm:text-base mb-2 text-center text-[#2D3142]" data-i18n="labelGender">
+          Choose Your Detective Character (Boy or Girl)
+        </label>
+
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+          <!-- BOY CARD -->
+          <div id="card-boy" onclick="selectGender('boy')" class="gender-card selected-boy p-3 sm:p-4 flex flex-col items-center text-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mb-2 animate-bounce-slow">
+              <!-- Custom Cute Cartoon Boy SVG Diagram -->
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                <!-- Background circle -->
+                <circle cx="60" cy="62" r="50" fill="#BAE6FD" />
+                <!-- Shoulders / Detective Vest -->
+                <path d="M30 108 C30 86, 90 86, 90 108 Z" fill="#0284C7" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Shirt Collar -->
+                <polygon points="50,86 60,98 70,86" fill="#FFFFFF" stroke="#2D3142" stroke-width="2.5"/>
+                <!-- Neck -->
+                <rect x="53" y="74" width="14" height="14" rx="5" fill="#FDE68A" stroke="#2D3142" stroke-width="3"/>
+                <!-- Ears -->
+                <circle cx="31" cy="56" r="7" fill="#FDE68A" stroke="#2D3142" stroke-width="3"/>
+                <circle cx="89" cy="56" r="7" fill="#FDE68A" stroke="#2D3142" stroke-width="3"/>
+                <!-- Head -->
+                <rect x="33" y="28" width="54" height="50" rx="24" fill="#FEF08A" stroke="#2D3142" stroke-width="3.5"/>
+                <!-- Spiky Cute Hair -->
+                <path d="M31 46 C30 22, 50 14, 64 16 C78 14, 91 24, 89 46 C84 34, 74 32, 66 35 C58 30, 44 31, 31 46 Z" fill="#3B2F2F" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Detective Cap Visor -->
+                <path d="M34 30 Q60 22 86 30" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+                <!-- Eyes -->
+                <circle cx="47" cy="54" r="4.5" fill="#2D3142"/>
+                <circle cx="73" cy="54" r="4.5" fill="#2D3142"/>
+                <circle cx="48.5" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <circle cx="74.5" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="40" cy="62" rx="4.5" ry="2.5" fill="#FDA4AF"/>
+                <ellipse cx="80" cy="62" rx="4.5" ry="2.5" fill="#FDA4AF"/>
+                <!-- Happy Smile -->
+                <path d="M53 63 Q60 70 67 63" fill="none" stroke="#2D3142" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-base sm:text-lg text-sky-900" data-i18n="genderBoy">Boy</span>
+            <span class="text-xs font-extrabold text-sky-700 mt-0.5" data-i18n="genderBoySub">Detective</span>
+          </div>
+
+          <!-- GIRL CARD -->
+          <div id="card-girl" onclick="selectGender('girl')" class="gender-card p-3 sm:p-4 flex flex-col items-center text-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mb-2">
+              <!-- Custom Cute Cartoon Girl SVG Diagram -->
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                <!-- Background circle -->
+                <circle cx="60" cy="62" r="50" fill="#FBCFE8" />
+                <!-- Pigtails -->
+                <circle cx="24" cy="46" r="12" fill="#4A2C2A" stroke="#2D3142" stroke-width="3.5"/>
+                <circle cx="96" cy="46" r="12" fill="#4A2C2A" stroke="#2D3142" stroke-width="3.5"/>
+                <!-- Hair Ribbons -->
+                <circle cx="32" cy="39" r="4.5" fill="#EC4899" stroke="#2D3142" stroke-width="2"/>
+                <circle cx="88" cy="39" r="4.5" fill="#EC4899" stroke="#2D3142" stroke-width="2"/>
+                <!-- Shoulders / Detective Cape -->
+                <path d="M30 108 C30 86, 90 86, 90 108 Z" fill="#EC4899" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Collar -->
+                <polygon points="50,86 60,98 70,86" fill="#FFFFFF" stroke="#2D3142" stroke-width="2.5"/>
+                <!-- Neck -->
+                <rect x="53" y="74" width="14" height="14" rx="5" fill="#FDE68A" stroke="#2D3142" stroke-width="3"/>
+                <!-- Head -->
+                <rect x="33" y="28" width="54" height="50" rx="24" fill="#FEF08A" stroke="#2D3142" stroke-width="3.5"/>
+                <!-- Cute Bangs -->
+                <path d="M32 48 C31 22, 89 22, 88 48 C80 36, 68 35, 60 41 C52 35, 40 36, 32 48 Z" fill="#4A2C2A" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Eyes with cute lashes -->
+                <circle cx="47" cy="54" r="4.5" fill="#2D3142"/>
+                <circle cx="73" cy="54" r="4.5" fill="#2D3142"/>
+                <path d="M41 51 L44 53" stroke="#2D3142" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M79 51 L76 53" stroke="#2D3142" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="48.5" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <circle cx="74.5" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="40" cy="62" rx="4.5" ry="2.5" fill="#F472B6"/>
+                <ellipse cx="80" cy="62" rx="4.5" ry="2.5" fill="#F472B6"/>
+                <!-- Happy Smile -->
+                <path d="M53 63 Q60 70 67 63" fill="none" stroke="#2D3142" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-base sm:text-lg text-pink-900" data-i18n="genderGirl">Girl</span>
+            <span class="text-xs font-extrabold text-pink-700 mt-0.5" data-i18n="genderGirlSub">Detective</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Validation Notice -->
+      <p id="reg-error" class="hidden text-center text-sm font-extrabold text-rose-600 bg-rose-50 border-2 border-rose-300 rounded-xl py-2 px-3"></p>
+
+      <!-- Start Game Button -->
+      <button onclick="startGame()" class="w-full cartoon-btn bg-emerald-400 hover:bg-emerald-500 text-[#2D3142] font-display font-bold text-xl py-3.5 px-6 flex items-center justify-center gap-2">
+        <span>🚀</span>
+        <span data-i18n="btnStart">Start Mystery Adventure!</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 2: 2D RPG EXPLORATION & HUD                        -->
+  <!-- ========================================================= -->
+  <section id="screen-game" class="hidden w-full max-w-5xl flex-col gap-3">
+    <!-- Top Detective HUD -->
+    <div class="cartoon-card-sm bg-white p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Player Badge -->
+      <div class="flex items-center gap-2.5">
+        <div id="hud-avatar" class="w-11 h-11 rounded-2xl border-3 border-[#2D3142] bg-sky-100 flex items-center justify-center overflow-hidden shrink-0">
+          <!-- Mini SVG injected by JS -->
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hud-name" class="font-display font-bold text-base sm:text-lg text-[#2D3142]">Aiman</span>
+            <span id="hud-class" class="text-xs font-extrabold bg-amber-200 border border-[#2D3142] px-2 py-0.5 rounded-lg">1 Amanah</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm font-extrabold text-slate-600 mt-0.5">
+            <span class="flex items-center gap-1 text-amber-600">⭐ <span id="hud-score">0</span></span>
+            <span class="flex items-center gap-1 text-emerald-700">🧩 <span id="hud-progress">0/5</span> <span data-i18n="cluesLabel">Clues</span></span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-sky-700">⏱️ <span id="hud-timer">00:00</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD Right Action Buttons -->
+      <div class="flex items-center gap-2">
+        <!-- View Live Stats Button -->
+        <button onclick="openStatsModal(false)" class="cartoon-btn bg-sky-300 hover:bg-sky-400 px-3 py-2 text-xs sm:text-sm font-display font-bold flex items-center gap-1.5">
+          <span>📊</span>
+          <span data-i18n="btnStats">Stats</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Objective Banner -->
+    <div class="bg-amber-100 border-3 border-[#2D3142] rounded-2xl px-4 py-2 flex items-center justify-between gap-2 shadow-[0_4px_0_#2D3142]">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#2D3142]">
+        <span class="text-lg">🦉</span>
+        <span id="objective-text">Walk to a glowing Set Shrine and press Interact (or Space/Tap) to solve its mystery!</span>
+      </div>
+      <span id="nearby-badge" class="hidden shrink-0 bg-emerald-400 border-2 border-[#2D3142] text-xs font-display font-bold px-2.5 py-1 rounded-xl animate-bounce">
+        ✨ Ready!
+      </span>
+    </div>
+
+    <!-- 2D RPG Game World Canvas -->
+    <div id="game-canvas-container">
+      <canvas id="rpg-canvas"></canvas>
+
+      <!-- Floating Quest Topic Legend Overlay (Top Left inside Canvas) -->
+      <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs border-2 border-[#2D3142] rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-extrabold shadow-sm pointer-events-none">
+        <div class="text-purple-800" data-i18n="mapLegendTitle">🗺️ 5 Set Mysteries:</div>
+        <div id="mini-quest-checklist" class="flex flex-wrap gap-1.5 mt-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile & Touch Friendly Controls Bar -->
+    <div class="flex items-center justify-between gap-3 pt-1 px-1">
+      <!-- D-Pad for Touch / Mouse -->
+      <div class="grid grid-cols-3 gap-1.5 w-36 sm:w-40">
+        <div></div>
+        <button id="dpad-up" class="cartoon-btn bg-white active:bg-amber-200 h-11 flex items-center justify-center font-bold text-lg">▲</button>
+        <div></div>
+        <button id="dpad-left" class="cartoon-btn bg-white active:bg-amber-200 h-11 flex items-center justify-center font-bold text-lg">◀</button>
+        <button id="dpad-down" class="cartoon-btn bg-white active:bg-amber-200 h-11 flex items-center justify-center font-bold text-lg">▼</button>
+        <button id="dpad-right" class="cartoon-btn bg-white active:bg-amber-200 h-11 flex items-center justify-center font-bold text-lg">▶</button>
+      </div>
+
+      <!-- Helper Hint Text (Desktop) -->
+      <div class="hidden md:flex flex-col items-center text-center text-xs font-extrabold text-slate-600 bg-white/80 border-2 border-slate-300 rounded-2xl px-4 py-2">
+        <span data-i18n="controlsHint1">Use Arrow Keys or WASD to move around Academy Park</span>
+        <span class="text-purple-700 mt-0.5" data-i18n="controlsHint2">Press SPACE or click "Inspect Clue" near a Guardian!</span>
+      </div>
+
+      <!-- Primary Interact / Inspect Clue Button -->
+      <button id="btn-interact" onclick="triggerInteract()" class="cartoon-btn bg-amber-400 hover:bg-amber-500 px-5 sm:px-7 py-4 font-display font-bold text-base sm:text-lg flex items-center gap-2">
+        <span class="text-xl">🔎</span>
+        <span data-i18n="btnInteract">Inspect Clue</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SET THEORY MYSTERY CHALLENGE DIALOG              -->
+  <!-- ========================================================= -->
+  <div id="modal-quest" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="cartoon-card w-full max-w-xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 relative animate-[gentleBounce_0.3s_ease]">
+      <!-- Top Header with Guardian Info & Language Switch -->
+      <div class="flex items-center justify-between gap-2 pb-3 border-b-3 border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <span id="q-guardian-icon" class="w-11 h-11 rounded-2xl bg-purple-100 border-3 border-[#2D3142] flex items-center justify-center text-2xl">🧙‍♂️</span>
+          <div>
+            <span id="q-topic-badge" class="text-xs font-extrabold uppercase tracking-wider bg-purple-200 text-purple-900 px-2.5 py-0.5 rounded-full">
+              Topic 1
+            </span>
+            <h3 id="q-guardian-name" class="font-display font-bold text-lg sm:text-xl text-[#2D3142] leading-tight mt-0.5">
+              Guardian of Elements
+            </h3>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Quick EN/BM switch right inside the question modal! -->
+          <button onclick="toggleLanguage()" class="cartoon-btn bg-amber-300 px-2.5 py-1 text-xs font-display font-bold">
+            🌐 <span class="lang-mini-label">BM</span>
+          </button>
+          <button onclick="closeQuestModal()" class="cartoon-btn bg-slate-200 hover:bg-slate-300 w-9 h-9 font-bold text-base flex items-center justify-center" title="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Dots inside Guardian (2 Questions per Guardian) -->
+      <div class="flex items-center justify-between mt-3 mb-2">
+        <span id="q-step-label" class="text-xs font-extrabold text-slate-500">Clue 1 of 2</span>
+        <div class="flex gap-1.5" id="q-step-dots">
+          <span class="w-6 h-2.5 rounded-full bg-amber-400 border border-[#2D3142]"></span>
+          <span class="w-6 h-2.5 rounded-full bg-slate-200 border border-[#2D3142]"></span>
+        </div>
+      </div>
+
+      <!-- Story Context & Math Problem Box -->
+      <div class="bg-amber-50 border-3 border-[#2D3142] rounded-2xl p-4 my-3">
+        <p id="q-story" class="text-xs sm:text-sm font-bold text-amber-900 italic mb-2">
+          "Welcome young detective! Only those who know what belongs in my set may pass..."
+        </p>
+        <div id="q-prompt" class="font-display font-bold text-base sm:text-lg text-[#2D3142] leading-snug">
+          Given Set A = {prime numbers less than 10}. Which statement is TRUE?
+        </div>
+        <!-- Optional Visual Set Diagram / Pill Box -->
+        <div id="q-visual-box" class="mt-3 p-2.5 bg-white border-2 border-dashed border-purple-400 rounded-xl text-center font-extrabold text-sm sm:text-base text-purple-900">
+          A = { 2, 3, 5, 7 }
+        </div>
+      </div>
+
+      <!-- Multiple Choice Options -->
+      <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3">
+        <!-- Buttons populated by JS -->
+      </div>
+
+      <!-- Feedback & Step-by-Step Explanation Box -->
+      <div id="q-feedback" class="hidden rounded-2xl border-3 border-[#2D3142] p-3.5 mt-3">
+        <div class="flex items-center gap-2 font-display font-bold text-base sm:text-lg" id="q-feedback-title">
+          ✅ Awesome!
+        </div>
+        <p id="q-feedback-exp" class="text-xs sm:text-sm font-bold mt-1 leading-relaxed">
+          Explanation goes here.
+        </p>
+        <button id="btn-next-q" onclick="nextQuestionStep()" class="mt-3 w-full cartoon-btn bg-emerald-400 hover:bg-emerald-500 py-2.5 font-display font-bold text-base">
+          Continue ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: STATISTICS & DETECTIVE REPORT CARD               -->
+  <!-- ========================================================= -->
+  <div id="modal-stats" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="cartoon-card w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-7">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b-3 border-slate-200 pb-3">
+        <div>
+          <span id="stats-badge" class="text-xs font-extrabold uppercase bg-emerald-200 text-emerald-900 px-2.5 py-0.5 rounded-full">
+            Detective Report Card
+          </span>
+          <h2 id="stats-title" class="font-display font-bold text-2xl sm:text-3xl text-[#2D3142] mt-1">
+            Mystery Progress & Stats
+          </h2>
+        </div>
+        <button onclick="toggleLanguage()" class="cartoon-btn bg-amber-300 px-3 py-1.5 text-xs sm:text-sm font-display font-bold">
+          🌐 EN / BM
+        </button>
+      </div>
+
+      <!-- Student Profile Summary Banner -->
+      <div class="mt-4 bg-gradient-to-r from-sky-100 via-purple-50 to-pink-100 border-3 border-[#2D3142] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="stats-avatar" class="w-14 h-14 rounded-2xl bg-white border-3 border-[#2D3142] flex items-center justify-center overflow-hidden"></div>
+          <div>
+            <div id="stats-student-name" class="font-display font-bold text-xl text-[#2D3142]">Student Name</div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-700">
+              <span data-i18n="labelClassShort">Class</span>: <span id="stats-student-class" class="text-purple-800">1 Amanah</span> •
+              <span id="stats-student-gender" class="text-sky-800">Boy</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-extrabold uppercase text-slate-500" data-i18n="statRankLabel">Detective Rank</div>
+          <div id="stats-rank" class="font-display font-bold text-base sm:text-lg text-amber-600">Junior Sleuth 🔍</div>
+        </div>
+      </div>
+
+      <!-- 4 Key Metric Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
+        <div class="bg-amber-50 border-3 border-[#2D3142] rounded-2xl p-3 text-center">
+          <div class="text-xs font-extrabold text-slate-500" data-i18n="statScore">Total Score</div>
+          <div id="stat-val-score" class="font-display font-bold text-2xl text-amber-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-emerald-50 border-3 border-[#2D3142] rounded-2xl p-3 text-center">
+          <div class="text-xs font-extrabold text-slate-500" data-i18n="statAccuracy">Accuracy</div>
+          <div id="stat-val-acc" class="font-display font-bold text-2xl text-emerald-600 mt-0.5">0%</div>
+        </div>
+        <div class="bg-sky-50 border-3 border-[#2D3142] rounded-2xl p-3 text-center">
+          <div class="text-xs font-extrabold text-slate-500" data-i18n="statClues">Clues Solved</div>
+          <div id="stat-val-clues" class="font-display font-bold text-2xl text-sky-600 mt-0.5">0 / 5</div>
+        </div>
+        <div class="bg-purple-50 border-3 border-[#2D3142] rounded-2xl p-3 text-center">
+          <div class="text-xs font-extrabold text-slate-500" data-i18n="statTime">Time Taken</div>
+          <div id="stat-val-time" class="font-display font-bold text-2xl text-purple-600 mt-0.5">00:00</div>
+        </div>
+      </div>
+
+      <!-- Topic Mastery Breakdown (All 5 Form 1 Set Subtopics) -->
+      <div class="bg-slate-50 border-3 border-[#2D3142] rounded-2xl p-4">
+        <h3 class="font-display font-bold text-base sm:text-lg text-[#2D3142] mb-3" data-i18n="statMasteryTitle">
+          📚 Form 1 Set Theory Mastery Breakdown
+        </h3>
+        <div id="stats-topic-bars" class="space-y-3">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex flex-wrap items-center justify-end gap-3 mt-5">
+        <button id="btn-play-again" onclick="resetGame()" class="hidden cartoon-btn bg-amber-300 hover:bg-amber-400 px-5 py-2.5 font-display font-bold text-base">
+          🔄 <span data-i18n="btnPlayAgain">Play Again</span>
+        </button>
+        <button onclick="closeStatsModal()" class="cartoon-btn bg-emerald-400 hover:bg-emerald-500 px-6 py-2.5 font-display font-bold text-base">
+          <span data-i18n="btnBackToMap">Back to Map</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: GAME ENGINE, BILINGUAL DATA & AUDIO           -->
+  <!-- ========================================================= -->
+  <script>
+    // ===========================================================
+    // 1. BILINGUAL DICTIONARY (ENGLISH & BAHASA MELAYU - KSSM)
+    // ===========================================================
+    const I18N = {
+      en: {
+        appBadge: "KSSM Math • Form 1",
+        chapterBadge: "Chapter 11: Introduction to Set",
+        welcomePill: "✨ Interactive 2D Detective RPG ✨",
+        gameTitle: "Mystery of Sets",
+        gameSubtitle: "Solve the 5 Sacred Set Clues to unlock the Academy Treasure!",
+        labelName: "Detective Name",
+        labelClass: "Class (Form 1)",
+        labelClassShort: "Class",
+        labelGender: "Choose Your Detective Character (Boy or Girl)",
+        genderBoy: "Boy",
+        genderBoySub: "Detective",
+        genderGirl: "Girl",
+        genderGirlSub: "Detective",
+        btnStart: "Start Mystery Adventure!",
+        errMissingFields: "Please enter your Name and Class before starting!",
+        cluesLabel: "Clues",
+        btnStats: "Stats",
+        mapLegendTitle: "🗺️ 5 Set Mysteries:",
+        controlsHint1: "Use Arrow Keys or WASD to move around Academy Park",
+        controlsHint2: "Press SPACE or click \"Inspect Clue\" near a Guardian!",
+        btnInteract: "Inspect Clue",
+        objectiveExplore: "Explore the park and approach any glowing Set Guardian to solve its mystery!",
+        objectiveReady: "Press SPACE or tap 'Inspect Clue' to talk to",
+        objectiveAllDone: "🎉 All 5 Set Mysteries solved! Visit the Golden Treasure Chest in the center!",
+        clueStep: "Question {curr} of {total}",
+        correctTitle: "🎉 Spot On, Detective!",
+        wrongTitle: "💡 Not Quite! Let's Check:",
+        btnContinue: "Next Question ➔",
+        btnFinishGuardian: "Collect Clue Star ⭐",
+        statsTitle: "Detective Report Card",
+        statsSubProgress: "Live Mystery Progress",
+        statsSubComplete: "🏆 Case Closed! Final Results",
+        statRankLabel: "Detective Rank",
+        statScore: "Total Score",
+        statAccuracy: "Accuracy",
+        statClues: "Mysteries Solved",
+        statTime: "Time Taken",
+        statMasteryTitle: "📚 Form 1 Set Theory Mastery Breakdown",
+        btnPlayAgain: "Play Again",
+        btnBackToMap: "Continue Exploring",
+        rankNovice: "Junior Sleuth 🔍",
+        rankPro: "Set Investigator 🕵️",
+        rankMaster: "Grand Master of Sets 🏆"
+      },
+      bm: {
+        appBadge: "Matematik KSSM • Tingkatan 1",
+        chapterBadge: "Bab 11: Pengenalan Set",
+        welcomePill: "✨ RPG Detektif 2D Interaktif ✨",
+        gameTitle: "Misteri Set",
+        gameSubtitle: "Selesaikan 5 Petunjuk Set untuk membuka Harta Karun Akademi!",
+        labelName: "Nama Detektif",
+        labelClass: "Kelas (Tingkatan 1)",
+        labelClassShort: "Kelas",
+        labelGender: "Pilih Watak Detektif Anda (Lelaki atau Perempuan)",
+        genderBoy: "Lelaki",
+        genderBoySub: "Detektif",
+        genderGirl: "Perempuan",
+        genderGirlSub: "Detektif",
+        btnStart: "Mula Pengembaraan Misteri!",
+        errMissingFields: "Sila masukkan Nama dan Kelas anda sebelum bermula!",
+        cluesLabel: "Petunjuk",
+        btnStats: "Statistik",
+        mapLegendTitle: "🗺️ 5 Misteri Set:",
+        controlsHint1: "Guna Kekunci Anak Panah atau WASD untuk bergerak di Taman Akademi",
+        controlsHint2: "Tekan SPACE atau klik \"Periksa Petunjuk\" berhampiran Penjaga!",
+        btnInteract: "Periksa Petunjuk",
+        objectiveExplore: "Terokai taman dan hampiri mana-mana Penjaga Set bercahaya untuk selesaikan misteri!",
+        objectiveReady: "Tekan SPACE atau klik 'Periksa Petunjuk' untuk bercakap dengan",
+        objectiveAllDone: "🎉 Semua 5 Misteri Set selesai! Pergi ke Peti Harta Karun Emas di tengah!",
+        clueStep: "Soalan {curr} daripada {total}",
+        correctTitle: "🎉 Tepat Sekali, Detektif!",
+        wrongTitle: "💡 Kurang Tepat! Mari Semak:",
+        btnContinue: "Soalan Seterusnya ➔",
+        btnFinishGuardian: "Kumpul Bintang Petunjuk ⭐",
+        statsTitle: "Kad Laporan Detektif",
+        statsSubProgress: "Kemajuan Misteri Semasa",
+        statsSubComplete: "🏆 Kes Selesai! Keputusan Akhir",
+        statRankLabel: "Pangkat Detektif",
+        statScore: "Jumlah Markah",
+        statAccuracy: "Ketepatan",
+        statClues: "Misteri Selesai",
+        statTime: "Masa Diambil",
+        statMasteryTitle: "📚 Penguasaan Topik Set Tingkatan 1",
+        btnPlayAgain: "Main Semula",
+        btnBackToMap: "Teruskan Meneroka",
+        rankNovice: "Detektif Muda 🔍",
+        rankPro: "Penyiasat Set 🕵️",
+        rankMaster: "Pakar Agung Set 🏆"
+      }
+    };
+
+    // ===========================================================
+    // 2. CURRICULUM CONTENT: 5 FORM 1 SET THEORY MYSTERY GUARDIANS
+    // ===========================================================
+    // Covers:
+    // 1. Elements of a Set (Unsur Set: ∈ and ∉)
+    // 2. Number of Elements in a Set (Bilangan Unsur: n(A))
+    // 3. Empty Set (Set Kosong: ∅ or {})
+    // 4. Subsets (Subset: ⊂)
+    // 5. Complementary Set (Set Pelengkap: A')
+    const MYSTERY_GUARDIANS = [
+      {
+        id: 0,
+        topicKey: "elements",
+        icon: "🧙‍♂️",
+        color: "#3B82F6",
+        x: 0.20,
+        y: 0.25,
+        shortTitle: { en: "1. Elements (∈)", bm: "1. Unsur (∈)" },
+        topicName: { en: "Elements of a Set (∈ , ∉)", bm: "Unsur Suatu Set (∈ , ∉)" },
+        guardianName: { en: "Wizard Al-Jabr", bm: "Ahli Sihir Al-Jabr" },
+        questions: [
+          {
+            story: {
+              en: "\"My crystal orb only holds prime numbers less than 12. Test your eyes, young detective!\"",
+              bm: "\"Bebola kristal saya hanya menyimpan nombor perdana kurang daripada 12. Uji ketajaman matamu, detektif!\""
+            },
+            prompt: {
+              en: "Given Set P = {prime numbers less than 12}. Which statement is TRUE?",
+              bm: "Diberi Set P = {nombor perdana kurang daripada 12}. Pernyataan manakah BENAR?"
+            },
+            visual: {
+              en: "P = { 2, 3, 5, 7, 11 }",
+              bm: "P = { 2, 3, 5, 7, 11 }"
+            },
+            options: [
+              { en: "9 ∈ P", bm: "9 ∈ P" },
+              { en: "7 ∈ P", bm: "7 ∈ P" },
+              { en: "2 ∉ P", bm: "2 ∉ P" },
+              { en: "1 ∈ P", bm: "1 ∈ P" }
+            ],
+            correctIdx: 1,
+            explanation: {
+              en: "7 is a prime number less than 12, so 7 is an element of P (7 ∈ P). Remember: 1 and 9 are NOT prime numbers!",
+              bm: "7 ialah nombor perdana kurang daripada 12, maka 7 ialah unsur bagi P (7 ∈ P). Ingat: 1 dan 9 BUKAN nombor perdana!"
+            }
+          },
+          {
+            story: {
+              en: "\"One more riddle! Look closely at the letters inside the secret word 'SEKOLAH'.\"",
+              bm: "\"Satu lagi teka-teki! Perhatikan huruf-huruf dalam perkataan rahsia 'SEKOLAH'.\""
+            },
+            prompt: {
+              en: "If Set K = {vowels in the word 'SEKOLAH'}, which of the following is NOT an element (∉ K)?",
+              bm: "Jika Set K = {huruf vokal dalam perkataan 'SEKOLAH'}, manakah BUKAN unsur (∉ K)?"
+            },
+            visual: {
+              en: "Word: S - E - K - O - L - A - H",
+              bm: "Perkataan: S - E - K - O - L - A - H"
+            },
+            options: [
+              { en: "E", bm: "E" },
+              { en: "O", bm: "O" },
+              { en: "S", bm: "S" },
+              { en: "A", bm: "A" }
+            ],
+            correctIdx: 2,
+            explanation: {
+              en: "The vowels in 'SEKOLAH' are E, O, and A. 'S' is a consonant, so S ∉ K.",
+              bm: "Huruf vokal dalam 'SEKOLAH' ialah E, O, dan A. 'S' ialah huruf konsonan, maka S ∉ K."
+            }
+          }
+        ]
+      },
+      {
+        id: 1,
+        topicKey: "count",
+        icon: "🧝‍♀️",
+        color: "#10B981",
+        x: 0.80,
+        y: 0.25,
+        shortTitle: { en: "2. Number n(A)", bm: "2. Bilangan n(A)" },
+        topicName: { en: "Number of Elements, n(A)", bm: "Bilangan Unsur, n(A)" },
+        guardianName: { en: "Ranger Flora", bm: "Renjer Flora" },
+        questions: [
+          {
+            story: {
+              en: "\"In Set Forest, duplicate leaves merge into one! Count carefully without repeating.\"",
+              bm: "\"Di Hutan Set, daun yang berulang bercantum menjadi satu! Kira dengan teliti tanpa mengulang.\""
+            },
+            prompt: {
+              en: "Set M = {letters in the word 'MATEMATIK'}. Find the number of elements, n(M).",
+              bm: "Set M = {huruf dalam perkataan 'MATEMATIK'}. Cari bilangan unsur, n(M)."
+            },
+            visual: {
+              en: "M - A - T - E - M - A - T - I - K",
+              bm: "M - A - T - E - M - A - T - I - K"
+            },
+            options: [
+              { en: "n(M) = 9", bm: "n(M) = 9" },
+              { en: "n(M) = 6", bm: "n(M) = 6" },
+              { en: "n(M) = 7", bm: "n(M) = 7" },
+              { en: "n(M) = 8", bm: "n(M) = 8" }
+            ],
+            correctIdx: 1,
+            explanation: {
+              en: "Repeated letters are listed only once: M = {M, A, T, E, I, K}. Counting them gives n(M) = 6.",
+              bm: "Huruf berulang disenaraikan sekali sahaja: M = {M, A, T, E, I, K}. Bilangan unsurnya ialah n(M) = 6."
+            }
+          },
+          {
+            story: {
+              en: "\"Now count the factors of 12 hidden beneath these stepping stones!\"",
+              bm: "\"Sekarang kira faktor bagi 12 yang tersembunyi di bawah batu loncatan ini!\""
+            },
+            prompt: {
+              en: "Given Set F = {factors of 12}. What is the value of n(F)?",
+              bm: "Diberi Set F = {faktor bagi 12}. Apakah nilai bagi n(F)?"
+            },
+            visual: {
+              en: "12 = 1×12 = 2×6 = 3×4",
+              bm: "12 = 1×12 = 2×6 = 3×4"
+            },
+            options: [
+              { en: "4", bm: "4" },
+              { en: "5", bm: "5" },
+              { en: "6", bm: "6" },
+              { en: "12", bm: "12" }
+            ],
+            correctIdx: 2,
+            explanation: {
+              en: "The factors of 12 are F = {1, 2, 3, 4, 6, 12}. Therefore, n(F) = 6.",
+              bm: "Faktor bagi 12 ialah F = {1, 2, 3, 4, 6, 12}. Oleh itu, n(F) = 6."
+            }
+          }
+        ]
+      },
+      {
+        id: 2,
+        topicKey: "empty",
+        icon: "👻",
+        color: "#8B5CF6",
+        x: 0.20,
+        y: 0.76,
+        shortTitle: { en: "3. Empty Set (∅)", bm: "3. Set Kosong (∅)" },
+        topicName: { en: "Empty Set (∅ or { })", bm: "Set Kosong (∅ atau { })" },
+        guardianName: { en: "Spirit Null", bm: "Penjaga Kosong" },
+        questions: [
+          {
+            story: {
+              en: "\"Boo! Some treasure chests contain nothing at all—an Empty Set (∅)! Can you spot which one is truly empty?\"",
+              bm: "\"Boo! Sesetengah peti langsung tiada isi—iaitu Set Kosong (∅)! Bolehkah kamu camkan mana satu set kosong?\""
+            },
+            prompt: {
+              en: "Which of the following is an EMPTY SET (∅)?",
+              bm: "Manakah antara berikut ialah SET KOSONG (∅)?"
+            },
+            visual: {
+              en: "n(∅) = 0",
+              bm: "n(∅) = 0"
+            },
+            options: [
+              { en: "{even prime numbers}", bm: "{nombor perdana genap}" },
+              { en: "{triangles with 4 sides}", bm: "{segi tiga yang mempunyai 4 sisi}" },
+              { en: "{months with 30 days}", bm: "{bulan yang mempunyai 30 hari}" },
+              { en: "{0}", bm: "{0}" }
+            ],
+            correctIdx: 1,
+            explanation: {
+              en: "A triangle always has 3 sides, so {triangles with 4 sides} has no elements (∅). Note: {0} has 1 element (0), and {even prime numbers} = {2}!",
+              bm: "Segi tiga sentiasa ada 3 sisi, jadi {segi tiga mempunyai 4 sisi} tiada unsur (∅). Nota: {0} ada 1 unsur, dan {nombor perdana genap} = {2}!"
+            }
+          },
+          {
+            story: {
+              en: "\"One more test from the Phantom Vault! Be careful not to be tricked by the number zero.\"",
+              bm: "\"Satu lagi ujian dari Bilik Kebal! Berhati-hati supaya tidak terpedaya dengan nombor sifar.\""
+            },
+            prompt: {
+              en: "Determine which set below is NOT an empty set (Bukan set kosong).",
+              bm: "Tentukan set manakah di bawah BUKAN set kosong."
+            },
+            visual: {
+              en: "∅ = { }  vs  { 0 }",
+              bm: "∅ = { }  lwn  { 0 }"
+            },
+            options: [
+              { en: "{squares with 5 corners}", bm: "{segi empat sama dengan 5 bucu}" },
+              { en: "{whole numbers between 3 and 4}", bm: "{nombor bulat antara 3 dan 4}" },
+              { en: "{odd numbers divisible by 2}", bm: "{nombor ganjil boleh dibahagi tepat dengan 2}" },
+              { en: "{months starting with letter 'J'}", bm: "{bulan yang bermula dengan huruf 'J'}" }
+            ],
+            correctIdx: 3,
+            explanation: {
+              en: "{Months starting with 'J'} = {January, June, July}, which has 3 elements! All other choices are impossible, so they are empty sets.",
+              bm: "{Bulan bermula huruf 'J'} = {Januari, Jun, Julai}, mempunyai 3 unsur! Pilihan lain mustahil berlaku, jadi semuanya set kosong."
+            }
+          }
+        ]
+      },
+      {
+        id: 3,
+        topicKey: "subset",
+        icon: "🦊",
+        color: "#F97316",
+        x: 0.80,
+        y: 0.76,
+        shortTitle: { en: "4. Subset (⊂)", bm: "4. Subset (⊂)" },
+        topicName: { en: "Subsets (⊂)", bm: "Subset (⊂)" },
+        guardianName: { en: "Captain Kitsune", bm: "Kapten Kitsune" },
+        questions: [
+          {
+            story: {
+              en: "\"Every item in a Subset must also live inside the bigger Set! Check my scroll carefully.\"",
+              bm: "\"Setiap unsur dalam Subset mestilah berada di dalam Set yang lebih besar! Semak skrol saya dengan teliti.\""
+            },
+            prompt: {
+              en: "Given Set B = {2, 4, 6, 8, 10}. Which of the following is a SUBSET of B (⊂ B)?",
+              bm: "Diberi Set B = {2, 4, 6, 8, 10}. Manakah antara berikut ialah SUBSET bagi B (⊂ B)?"
+            },
+            visual: {
+              en: "B = { 2, 4, 6, 8, 10 }",
+              bm: "B = { 2, 4, 6, 8, 10 }"
+            },
+            options: [
+              { en: "{2, 5, 8}", bm: "{2, 5, 8}" },
+              { en: "{4, 8, 10}", bm: "{4, 8, 10}" },
+              { en: "{1, 2, 4}", bm: "{1, 2, 4}" },
+              { en: "{6, 10, 12}", bm: "{6, 10, 12}" }
+            ],
+            correctIdx: 1,
+            explanation: {
+              en: "All elements of {4, 8, 10} are found inside Set B = {2, 4, 6, 8, 10}. Thus {4, 8, 10} ⊂ B.",
+              bm: "Semua unsur dalam {4, 8, 10} terdapat di dalam Set B = {2, 4, 6, 8, 10}. Maka {4, 8, 10} ⊂ B."
+            }
+          },
+          {
+            story: {
+              en: "\"Remember the golden rule of subsets: the empty set ∅ and the set itself are ALWAYS subsets!\"",
+              bm: "\"Ingat hukum emas subset: set kosong ∅ dan set itu sendiri SENTIASA merupakan subset!\""
+            },
+            prompt: {
+              en: "How many subsets does Set Q = {a, b} have? (Formula: 2ⁿ)",
+              bm: "Berapakah bilangan subset bagi Set Q = {a, b}? (Rumus: 2ⁿ)"
+            },
+            visual: {
+              en: "Q = { a, b }  →  n(Q) = 2",
+              bm: "Q = { a, b }  →  n(Q) = 2"
+            },
+            options: [
+              { en: "2 subsets", bm: "2 subset" },
+              { en: "3 subsets", bm: "3 subset" },
+              { en: "4 subsets", bm: "4 subset" },
+              { en: "6 subsets", bm: "6 subset" }
+            ],
+            correctIdx: 2,
+            explanation: {
+              en: "Since n(Q) = 2, the number of subsets is 2² = 4. They are: ∅, {a}, {b}, and {a, b}.",
+              bm: "Oleh sebab n(Q) = 2, bilangan subset ialah 2² = 4, iaitu: ∅, {a}, {b}, dan {a, b}."
+            }
+          }
+        ]
+      },
+      {
+        id: 4,
+        topicKey: "complement",
+        icon: "👑",
+        color: "#EC4899",
+        x: 0.50,
+        y: 0.22,
+        shortTitle: { en: "5. Complement (A')", bm: "5. Pelengkap (A')" },
+        topicName: { en: "Complementary Set (A')", bm: "Set Pelengkap (A')" },
+        guardianName: { en: "Queen Astra", bm: "Ratu Astra" },
+        questions: [
+          {
+            story: {
+              en: "\"Look at the Universal Set ξ! The Complementary Set A' contains everything in ξ that is OUTSIDE Set A.\"",
+              bm: "\"Lihat Set Semesta ξ! Set Pelengkap A' mengandungi semua unsur dalam ξ yang berada di LUAR Set A.\""
+            },
+            prompt: {
+              en: "Given ξ = {1, 2, 3, 4, 5, 6, 7, 8} and Set A = {2, 4, 6, 8}. Find the complementary set A'.",
+              bm: "Diberi ξ = {1, 2, 3, 4, 5, 6, 7, 8} dan Set A = {2, 4, 6, 8}. Cari set pelengkap A'."
+            },
+            visual: {
+              en: "ξ = {1, 2, 3, 4, 5, 6, 7, 8}  |  A = {2, 4, 6, 8}",
+              bm: "ξ = {1, 2, 3, 4, 5, 6, 7, 8}  |  A = {2, 4, 6, 8}"
+            },
+            options: [
+              { en: "A' = {1, 3, 5, 7}", bm: "A' = {1, 3, 5, 7}" },
+              { en: "A' = {2, 4, 6, 8}", bm: "A' = {2, 4, 6, 8}" },
+              { en: "A' = {1, 2, 3, 4}", bm: "A' = {1, 2, 3, 4}" },
+              { en: "A' = {5, 6, 7, 8}", bm: "A' = {5, 6, 7, 8}" }
+            ],
+            correctIdx: 0,
+            explanation: {
+              en: "Remove the elements of A {2, 4, 6, 8} from ξ {1, 2, 3, 4, 5, 6, 7, 8}. The remaining elements are A' = {1, 3, 5, 7}.",
+              bm: "Keluarkan unsur A {2, 4, 6, 8} daripada ξ {1, 2, 3, 4, 5, 6, 7, 8}. Unsur yang tinggal ialah A' = {1, 3, 5, 7}."
+            }
+          },
+          {
+            story: {
+              en: "\"Final Royal Challenge! Find the number of elements in the complementary set, n(R').\"",
+              bm: "\"Cabaran Diraja Terakhir! Cari bilangan unsur dalam set pelengkap, n(R').\""
+            },
+            prompt: {
+              en: "Given ξ = {x : 1 ≤ x ≤ 10, x is an integer} and R = {multiples of 3}. Find R'.",
+              bm: "Diberi ξ = {x : 1 ≤ x ≤ 10, x ialah integer} dan R = {gandaan 3}. Cari R'."
+            },
+            visual: {
+              en: "ξ = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}  |  R = {3, 6, 9}",
+              bm: "ξ = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}  |  R = {3, 6, 9}"
+            },
+            options: [
+              { en: "{3, 6, 9}", bm: "{3, 6, 9}" },
+              { en: "{1, 2, 4, 5, 7, 8, 10}", bm: "{1, 2, 4, 5, 7, 8, 10}" },
+              { en: "{1, 2, 3, 4, 5}", bm: "{1, 2, 3, 4, 5}" },
+              { en: "{2, 4, 6, 8, 10}", bm: "{2, 4, 6, 8, 10}" }
+            ],
+            correctIdx: 1,
+            explanation: {
+              en: "Multiples of 3 in ξ are R = {3, 6, 9}. Excluding them from ξ leaves R' = {1, 2, 4, 5, 7, 8, 10}.",
+              bm: "Gandaan 3 dalam ξ ialah R = {3, 6, 9}. Mengecualikannya daripada ξ meninggalkan R' = {1, 2, 4, 5, 7, 8, 10}."
+            }
+          }
+        ]
+      }
+    ];
+
+    // ===========================================================
+    // 3. GAME STATE & STATISTICS TRACKER
+    // ===========================================================
+    const state = {
+      lang: 'en',
+      soundOn: true,
+      screen: 'register', // 'register' | 'game'
+      player: {
+        name: '',
+        className: '',
+        gender: 'boy', // 'boy' | 'girl'
+        x: 0.50,
+        y: 0.54,
+        speed: 0.28, // normalized units per second
+        facing: 'down',
+        walkTimer: 0
+      },
+      keys: {},
+      dpad: { up: false, down: false, left: false, right: false },
+      nearbyTarget: null, // { type: 'guardian'|'chest', id: number }
+      activeQuest: null,  // { guardianId, qIndex, answered }
+      solvedGuardians: new Set(),
+      chestOpened: false,
+      stats: {
+        score: 0,
+        totalAttempts: 0,
+        correctAnswers: 0,
+        startTime: null,
+        elapsedSeconds: 0,
+        topicStats: {
+          elements: { correct: 0, total: 0 },
+          count: { correct: 0, total: 0 },
+          empty: { correct: 0, total: 0 },
+          subset: { correct: 0, total: 0 },
+          complement: { correct: 0, total: 0 }
+        }
+      }
+    };
+
+    // ===========================================================
+    // 4. WEB AUDIO API CUTE SYNTHESIZER (NO EXTERNAL AUDIO URLS)
+    // ===========================================================
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          osc.frequency.setValueAtTime(1046.5, now + 0.27); // C6
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(175, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'victory') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + idx * 0.11;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.16, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            o.start(t);
+            o.stop(t + 0.22);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      if (state.soundOn) playTone('click');
+    }
+
+    // ===========================================================
+    // 5. BILINGUAL SWITCHING (EN <-> BM)
+    // ===========================================================
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'bm' : 'en';
+      playTone('click');
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang];
+      document.getElementById('lang-label').textContent = state.lang === 'en' ? 'EN ➔ BM' : 'BM ➔ EN';
+      document.querySelectorAll('.lang-mini-label').forEach(el => {
+        el.textContent = state.lang === 'en' ? 'BM' : 'EN';
+      });
+
+      // Update all elements with data-i18n attribute
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Update placeholders
+      document.getElementById('input-name').placeholder = state.lang === 'en'
+        ? "e.g. Aiman / Siti"
+        : "cth. Aiman / Siti";
+      document.getElementById('input-class').placeholder = state.lang === 'en'
+        ? "e.g. 1 Amanah / 1 Bestari"
+        : "cth. 1 Amanah / 1 Bestari";
+
+      // Re-render dynamic UI pieces if in game
+      if (state.screen === 'game') {
+        updateQuestChecklist();
+        updateObjectiveBanner();
+      }
+      if (!document.getElementById('modal-quest').classList.contains('hidden') && state.activeQuest) {
+        renderQuestQuestion();
+      }
+      if (!document.getElementById('modal-stats').classList.contains('hidden')) {
+        renderStatsContent(state.chestOpened);
+      }
+    }
+
+    // ===========================================================
+    // 6. CHARACTER CREATION & REGISTRATION
+    // ===========================================================
+    function selectGender(gender) {
+      state.player.gender = gender;
+      playTone('click');
+
+      const cardBoy = document.getElementById('card-boy');
+      const cardGirl = document.getElementById('card-girl');
+
+      cardBoy.classList.remove('selected-boy');
+      cardGirl.classList.remove('selected-girl');
+      cardBoy.querySelector('div').classList.remove('animate-bounce-slow');
+      cardGirl.querySelector('div').classList.remove('animate-bounce-slow');
+
+      if (gender === 'boy') {
+        cardBoy.classList.add('selected-boy');
+        cardBoy.querySelector('div').classList.add('animate-bounce-slow');
+      } else {
+        cardGirl.classList.add('selected-girl');
+        cardGirl.querySelector('div').classList.add('animate-bounce-slow');
+      }
+    }
+
+    function getMiniAvatarSVG(gender) {
+      if (gender === 'boy') {
+        return `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="56" fill="#BAE6FD"/>
+          <path d="M28 112 C28 86, 92 86, 92 112 Z" fill="#0284C7" stroke="#2D3142" stroke-width="4"/>
+          <rect x="32" y="26" width="56" height="52" rx="25" fill="#FEF08A" stroke="#2D3142" stroke-width="4"/>
+          <path d="M30 45 C30 20, 90 20, 90 45 C82 32, 42 32, 30 45 Z" fill="#3B2F2F" stroke="#2D3142" stroke-width="4"/>
+          <circle cx="47" cy="54" r="5" fill="#2D3142"/>
+          <circle cx="73" cy="54" r="5" fill="#2D3142"/>
+          <path d="M52 64 Q60 72 68 64" fill="none" stroke="#2D3142" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <circle cx="60" cy="60" r="56" fill="#FBCFE8"/>
+        <circle cx="24" cy="46" r="13" fill="#4A2C2A" stroke="#2D3142" stroke-width="4"/>
+        <circle cx="96" cy="46" r="13" fill="#4A2C2A" stroke="#2D3142" stroke-width="4"/>
+        <path d="M28 112 C28 86, 92 86, 92 112 Z" fill="#EC4899" stroke="#2D3142" stroke-width="4"/>
+        <rect x="32" y="26" width="56" height="52" rx="25" fill="#FEF08A" stroke="#2D3142" stroke-width="4"/>
+        <path d="M31 46 C31 20, 89 20, 89 46 C78 34, 42 34, 31 46 Z" fill="#4A2C2A" stroke="#2D3142" stroke-width="4"/>
+        <circle cx="47" cy="54" r="5" fill="#2D3142"/>
+        <circle cx="73" cy="54" r="5" fill="#2D3142"/>
+        <path d="M52 64 Q60 72 68 64" fill="none" stroke="#2D3142" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById('input-name').value.trim();
+      const classInput = document.getElementById('input-class').value.trim();
+      const errBox = document.getElementById('reg-error');
+
+      if (!nameInput || !classInput) {
+        errBox.textContent = I18N[state.lang].errMissingFields;
+        errBox.classList.remove('hidden');
+        playTone('wrong');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      playTone('correct');
+
+      state.player.name = nameInput;
+      state.player.className = classInput;
+      state.player.x = 0.50;
+      state.player.y = 0.56;
+      state.stats.startTime = Date.now();
+
+      // Populate HUD
+      document.getElementById('hud-name').textContent = state.player.name;
+      document.getElementById('hud-class').textContent = state.player.className;
+      document.getElementById('hud-avatar').innerHTML = getMiniAvatarSVG(state.player.gender);
+      document.getElementById('hud-avatar').className = `w-11 h-11 rounded-2xl border-3 border-[#2D3142] ${state.player.gender === 'boy' ? 'bg-sky-100' : 'bg-pink-100'} flex items-center justify-center overflow-hidden shrink-0`;
+
+      // Switch screens
+      document.getElementById('screen-register').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('screen-game').classList.add('flex');
+      state.screen = 'game';
+
+      updateHUD();
+      updateQuestChecklist();
+      resizeCanvas();
+    }
+
+    // ===========================================================
+    // 7. 2D RPG WORLD RENDERING (HTML5 CANVAS CARTOON GRAPHICS)
+    // ===========================================================
+    const canvas = document.getElementById('rpg-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Decorative scenery trees & flowers in normalized coordinates
+    const SCENERY = [
+      { type: 'tree', x: 0.08, y: 0.16 },
+      { type: 'tree', x: 0.92, y: 0.16 },
+      { type: 'tree', x: 0.08, y: 0.86 },
+      { type: 'tree', x: 0.92, y: 0.86 },
+      { type: 'tree', x: 0.36, y: 0.14 },
+      { type: 'tree', x: 0.64, y: 0.14 },
+      { type: 'flower', x: 0.32, y: 0.42, c: '#FF6B6B' },
+      { type: 'flower', x: 0.68, y: 0.42, c: '#FFD166' },
+      { type: 'flower', x: 0.34, y: 0.68, c: '#C77DFF' },
+      { type: 'flower', x: 0.66, y: 0.68, c: '#4CC9F0' },
+      { type: 'flower', x: 0.14, y: 0.50, c: '#FFD166' },
+      { type: 'flower', x: 0.86, y: 0.50, c: '#FF6B6B' }
+    ];
+
+    function resizeCanvas() {
+      const container = document.getElementById('game-canvas-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawRPGWorld(timeSec) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Lush Pastel Meadow Background
+      ctx.fillStyle = '#95D5B2';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle grass patches
+      ctx.fillStyle = '#74C69D';
+      for (let gx = 0.08; gx < 1; gx += 0.18) {
+        for (let gy = 0.12; gy < 1; gy += 0.22) {
+          ctx.beginPath();
+          ctx.ellipse(gx * w, gy * h, w * 0.045, h * 0.025, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Cobblestone Winding Academy Paths connecting center to all 5 Guardians
+      const centerX = 0.50 * w;
+      const centerY = 0.48 * h;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      MYSTERY_GUARDIANS.forEach(g => {
+        // Outer path border
+        ctx.strokeStyle = '#B08968';
+        ctx.lineWidth = Math.max(24, w * 0.042);
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(g.x * w, g.y * h);
+        ctx.stroke();
+
+        // Inner warm cream path
+        ctx.strokeStyle = '#EDE0D4';
+        ctx.lineWidth = Math.max(17, w * 0.031);
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(g.x * w, g.y * h);
+        ctx.stroke();
+      });
+
+      // Central Plaza Circle
+      ctx.fillStyle = '#B08968';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, Math.max(36, w * 0.065), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F3D5B5';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, Math.max(30, w * 0.055), 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Draw Scenery (Flowers & Cartoon Trees)
+      SCENERY.forEach(item => {
+        const sx = item.x * w;
+        const sy = item.y * h;
+        if (item.type === 'flower') {
+          ctx.fillStyle = item.c;
+          for (let a = 0; a < 5; a++) {
+            const ang = (a * Math.PI * 2) / 5 + timeSec;
+            ctx.beginPath();
+            ctx.arc(sx + Math.cos(ang) * 4, sy + Math.sin(ang) * 4, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#FFF';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'tree') {
+          // Shadow
+          ctx.fillStyle = 'rgba(45, 49, 66, 0.16)';
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 16, 20, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Trunk
+          ctx.fillStyle = '#7F5539';
+          ctx.strokeStyle = '#2D3142';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(sx - 5, sy, 10, 16);
+          ctx.strokeRect(sx - 5, sy, 10, 16);
+          // Foliage puffs
+          ctx.fillStyle = '#40916C';
+          ctx.beginPath();
+          ctx.arc(sx, sy - 6, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#52B788';
+          ctx.beginPath();
+          ctx.arc(sx - 5, sy - 10, 12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 4. Draw Central Golden Treasure Chest (Unlocks when all 5 Guardians are solved!)
+      const allSolved = state.solvedGuardians.size === MYSTERY_GUARDIANS.length;
+      const chestBob = allSolved ? Math.sin(timeSec * 5) * 4 : 0;
+      const isChestNear = state.nearbyTarget && state.nearbyTarget.type === 'chest';
+
+      // Glow ring under chest
+      ctx.fillStyle = allSolved ? 'rgba(255, 183, 3, 0.35)' : 'rgba(45, 49, 66, 0.15)';
+      ctx.beginPath();
+      ctx.ellipse(centerX, centerY + 12, 24, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chest Box
+      const cw = 34, ch = 24;
+      const cx = centerX - cw / 2;
+      const cy = centerY - ch / 2 + chestBob;
+
+      ctx.fillStyle = allSolved ? '#FFB703' : '#9C6644';
+      ctx.strokeStyle = '#2D3142';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(cx, cy, cw, ch, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chest Lid line & Lock
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 9);
+      ctx.lineTo(cx + cw, cy + 9);
+      ctx.stroke();
+
+      ctx.fillStyle = allSolved ? '#38B000' : '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(centerX, cy + 10, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label above chest
+      ctx.font = '800 11px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2D3142';
+      const chestLabel = allSolved
+        ? (state.lang === 'en' ? '🏆 OPEN TREASURE!' : '🏆 BUKA HARTA!')
+        : `${state.solvedGuardians.size}/5 ⭐`;
+      ctx.fillText(chestLabel, centerX, cy - 8);
+
+      if (isChestNear && allSolved) {
+        drawInteractPromptBubble(centerX, cy - 26);
+      }
+
+      // 5. Draw the 5 Mystery Set Guardians
+      MYSTERY_GUARDIANS.forEach(g => {
+        const gx = g.x * w;
+        const gy = g.y * h;
+        const solved = state.solvedGuardians.has(g.id);
+        const isNear = state.nearbyTarget && state.nearbyTarget.type === 'guardian' && state.nearbyTarget.id === g.id;
+        const bob = Math.sin(timeSec * 3.5 + g.id) * 3.5;
+
+        // Magic Pedestal Ring
+        ctx.fillStyle = solved ? 'rgba(56, 176, 0, 0.28)' : 'rgba(131, 56, 236, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 16, 26, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = solved ? '#38B000' : g.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 16, 22, 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Guardian Cute Body Circle
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#2D3142';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(gx, gy - 2 + bob, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Guardian Emoji Icon
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g.icon, gx, gy - 1 + bob);
+
+        // Status Star / Exclamation Mark
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(solved ? '✅' : '❗', gx + 16, gy - 16 + bob);
+
+        // Topic Tag Pill beneath Guardian
+        const label = g.shortTitle[state.lang];
+        ctx.font = '800 11px Nunito, sans-serif';
+        const textW = ctx.measureText(label).width + 14;
+        ctx.fillStyle = solved ? '#D8F3DC' : '#FFF3B0';
+        ctx.strokeStyle = '#2D3142';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(gx - textW / 2, gy + 24, textW, 18, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#2D3142';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, gx, gy + 33);
+
+        if (isNear) {
+          drawInteractPromptBubble(gx, gy - 32 + bob);
+        }
+      });
+
+      // 6. Draw Cute Player Character (Boy or Girl) + Floating Owl Helper
+      drawPlayerCharacter(w, h, timeSec);
+    }
+
+    function drawInteractPromptBubble(x, y) {
+      const text = state.lang === 'en' ? 'SPACE / TAP' : 'TEKAN';
+      ctx.font = '800 10px Fredoka, sans-serif';
+      const bw = ctx.measureText(text).width + 14;
+      ctx.fillStyle = '#FFB703';
+      ctx.strokeStyle = '#2D3142';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x - bw / 2, y - 10, bw, 18, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#2D3142';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y - 1);
+    }
+
+    function drawPlayerCharacter(w, h, timeSec) {
+      const px = state.player.x * w;
+      const py = state.player.y * h;
+      const isMoving = state.player.walkTimer > 0;
+      const bounce = isMoving ? Math.abs(Math.sin(state.player.walkTimer * 14)) * 5 : Math.sin(timeSec * 3) * 1.5;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(45, 49, 66, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 16, 15, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little feet animation
+      const footOffset = isMoving ? Math.sin(state.player.walkTimer * 14) * 4 : 0;
+      ctx.fillStyle = '#2D3142';
+      ctx.beginPath();
+      ctx.arc(px - 6, py + 13 + footOffset, 4, 0, Math.PI * 2);
+      ctx.arc(px + 6, py + 13 - footOffset, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outfit Torso (Sky Blue for Boy, Pink for Girl)
+      ctx.fillStyle = state.player.gender === 'boy' ? '#0284C7' : '#EC4899';
+      ctx.strokeStyle = '#2D3142';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(px - 11, py - 2 - bounce, 22, 16, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Girl Pigtails (behind head)
+      if (state.player.gender === 'girl') {
+        ctx.fillStyle = '#4A2C2A';
+        ctx.beginPath();
+        ctx.arc(px - 14, py - 15 - bounce, 6, 0, Math.PI * 2);
+        ctx.arc(px + 14, py - 15 - bounce, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Cute Round Head
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(px, py - 13 - bounce, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hair Top
+      ctx.fillStyle = state.player.gender === 'boy' ? '#3B2F2F' : '#4A2C2A';
+      ctx.beginPath();
+      ctx.arc(px, py - 16 - bounce, 12.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eyes
+      ctx.fillStyle = '#2D3142';
+      ctx.beginPath();
+      ctx.arc(px - 4.5, py - 12 - bounce, 2, 0, Math.PI * 2);
+      ctx.arc(px + 4.5, py - 12 - bounce, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rosy cheeks
+      ctx.fillStyle = '#FDA4AF';
+      ctx.beginPath();
+      ctx.arc(px - 7.5, py - 9.5 - bounce, 2, 0, Math.PI * 2);
+      ctx.arc(px + 7.5, py - 9.5 - bounce, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Player Name Tag above head
+      ctx.font = '800 11px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2D3142';
+      ctx.fillText(state.player.name, px, py - 31 - bounce);
+
+      // Cute Floating Owl Companion beside player
+      const owlX = px - 24;
+      const owlY = py - 18 + Math.sin(timeSec * 4.5) * 4;
+      ctx.font = '16px sans-serif';
+      ctx.fillText('🦉', owlX, owlY);
+    }
+
+    // ===========================================================
+    // 8. MOVEMENT, COLLISION & MAIN GAME LOOP
+    // ===========================================================
+    window.addEventListener('keydown', (e) => {
+      if (state.screen !== 'game') return;
+      const modalOpen = !document.getElementById('modal-quest').classList.contains('hidden') ||
+                        !document.getElementById('modal-stats').classList.contains('hidden');
+      if (modalOpen) return;
+
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        e.preventDefault();
+      }
+      state.keys[k] = true;
+
+      if (k === ' ' || k === 'enter') {
+        triggerInteract();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      state.keys[e.key.toLowerCase()] = false;
+    });
+
+    // Bind Touch / Mouse D-Pad buttons
+    function setupDpadButton(btnId, dir) {
+      const btn = document.getElementById(btnId);
+      const start = (e) => { e.preventDefault(); state.dpad[dir] = true; };
+      const end = (e) => { e.preventDefault(); state.dpad[dir] = false; };
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+    }
+    setupDpadButton('dpad-up', 'up');
+    setupDpadButton('dpad-down', 'down');
+    setupDpadButton('dpad-left', 'left');
+    setupDpadButton('dpad-right', 'right');
+
+    // Also allow tapping directly on a Guardian on the canvas!
+    canvas.addEventListener('click', (e) => {
+      if (state.screen !== 'game') return;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = (e.clientX - rect.left) / rect.width;
+      const clickY = (e.clientY - rect.top) / rect.height;
+
+      // Check if user tapped near any guardian
+      for (const g of MYSTERY_GUARDIANS) {
+        const dist = Math.hypot(clickX - g.x, clickY - g.y);
+        if (dist < 0.09) {
+          // Move player smoothly close to guardian and open quest
+          state.player.x = g.x;
+          state.player.y = Math.min(0.88, g.y + 0.07);
+          checkProximity();
+          openGuardianQuest(g.id);
+          return;
+        }
+      }
+
+      // Check if tapped treasure chest
+      if (Math.hypot(clickX - 0.50, clickY - 0.48) < 0.09 && state.solvedGuardians.size === MYSTERY_GUARDIANS.length) {
+        openTreasureChest();
+      }
+    });
+
+    function checkProximity() {
+      let closest = null;
+      let minDist = 0.11;
+
+      MYSTERY_GUARDIANS.forEach(g => {
+        const d = Math.hypot(state.player.x - g.x, state.player.y - g.y);
+        if (d < minDist) {
+          minDist = d;
+          closest = { type: 'guardian', id: g.id };
+        }
+      });
+
+      const chestDist = Math.hypot(state.player.x - 0.50, state.player.y - 0.48);
+      if (chestDist < 0.10 && state.solvedGuardians.size === MYSTERY_GUARDIANS.length) {
+        closest = { type: 'chest', id: 99 };
+      }
+
+      state.nearbyTarget = closest;
+      updateObjectiveBanner();
+    }
+
+    function updateObjectiveBanner() {
+      const objText = document.getElementById('objective-text');
+      const badge = document.getElementById('nearby-badge');
+      const dict = I18N[state.lang];
+
+      if (state.nearbyTarget) {
+        badge.classList.remove('hidden');
+        if (state.nearbyTarget.type === 'guardian') {
+          const g = MYSTERY_GUARDIANS[state.nearbyTarget.id];
+          objText.textContent = `${dict.objectiveReady} ${g.guardianName[state.lang]}!`;
+        } else {
+          objText.textContent = dict.objectiveAllDone;
+        }
+      } else {
+        badge.classList.add('hidden');
+        objText.textContent = state.solvedGuardians.size === MYSTERY_GUARDIANS.length
+          ? dict.objectiveAllDone
+          : dict.objectiveExplore;
+      }
+    }
+
+    function triggerInteract() {
+      if (state.nearbyTarget) {
+        if (state.nearbyTarget.type === 'guardian') {
+          openGuardianQuest(state.nearbyTarget.id);
+        } else if (state.nearbyTarget.type === 'chest') {
+          openTreasureChest();
+        }
+      } else {
+        // If player presses Inspect Clue while not standing right next to one, guide them to the nearest unsolved guardian!
+        const unsolved = MYSTERY_GUARDIANS.find(g => !state.solvedGuardians.has(g.id));
+        if (unsolved) {
+          state.player.x = unsolved.x;
+          state.player.y = Math.min(0.88, unsolved.y + 0.07);
+          checkProximity();
+          openGuardianQuest(unsolved.id);
+        } else {
+          openTreasureChest();
+        }
+      }
+    }
+
+    // ===========================================================
+    // 9. QUEST DIALOG & SET THEORY ASSESSMENT LOGIC
+    // ===========================================================
+    function openGuardianQuest(guardianId) {
+      playTone('click');
+      state.activeQuest = {
+        guardianId,
+        qIndex: 0,
+        answered: false
+      };
+      document.getElementById('modal-quest').classList.remove('hidden');
+      renderQuestQuestion();
+    }
+
+    function closeQuestModal() {
+      playTone('click');
+      document.getElementById('modal-quest').classList.add('hidden');
+      state.activeQuest = null;
+    }
+
+    function renderQuestQuestion() {
+      const { guardianId, qIndex } = state.activeQuest;
+      const guardian = MYSTERY_GUARDIANS[guardianId];
+      const qData = guardian.questions[qIndex];
+      const lang = state.lang;
+
+      document.getElementById('q-guardian-icon').textContent = guardian.icon;
+      document.getElementById('q-topic-badge').textContent = guardian.topicName[lang];
+      document.getElementById('q-guardian-name').textContent = guardian.guardianName[lang];
+
+      // Step dots
+      const stepLabel = I18N[lang].clueStep
+        .replace('{curr}', qIndex + 1)
+        .replace('{total}', guardian.questions.length);
+      document.getElementById('q-step-label').textContent = stepLabel;
+
+      const dotsContainer = document.getElementById('q-step-dots');
+      dotsContainer.innerHTML = guardian.questions.map((_, i) => `
+        <span class="w-7 h-2.5 rounded-full border border-[#2D3142] ${i <= qIndex ? 'bg-amber-400' : 'bg-slate-200'}"></span>
+      `).join('');
+
+      document.getElementById('q-story').textContent = qData.story[lang];
+      document.getElementById('q-prompt').textContent = qData.prompt[lang];
+      document.getElementById('q-visual-box').textContent = qData.visual[lang];
+
+      // Options
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'cartoon-btn bg-white hover:bg-sky-50 p-3 text-left font-bold text-sm sm:text-base flex items-center gap-2.5';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-200 border-2 border-[#2D3142] flex items-center justify-center font-display font-bold text-xs shrink-0">${letters[idx]}</span>
+          <span>${opt[lang]}</span>
+        `;
+        btn.onclick = () => handleAnswerSelect(idx);
+        optionsContainer.appendChild(btn);
+      });
+
+      // Hide feedback box initially
+      document.getElementById('q-feedback').classList.add('hidden');
+      state.activeQuest.answered = false;
+    }
+
+    function handleAnswerSelect(selectedIdx) {
+      if (!state.activeQuest || state.activeQuest.answered) return;
+      state.activeQuest.answered = true;
+
+      const { guardianId, qIndex } = state.activeQuest;
+      const guardian = MYSTERY_GUARDIANS[guardianId];
+      const qData = guardian.questions[qIndex];
+      const lang = state.lang;
+      const isCorrect = selectedIdx === qData.correctIdx;
+
+      // Update Statistics
+      state.stats.totalAttempts += 1;
+      state.stats.topicStats[guardian.topicKey].total += 1;
+
+      if (isCorrect) {
+        state.stats.correctAnswers += 1;
+        state.stats.topicStats[guardian.topicKey].correct += 1;
+        state.stats.score += 100;
+        playTone('correct');
+      } else {
+        playTone('wrong');
+      }
+
+      // Highlight Option Buttons
+      const optionBtns = document.getElementById('q-options').querySelectorAll('button');
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qData.correctIdx) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-emerald-300');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-rose-300');
+        }
+      });
+
+      // Show Explanation Box
+      const fbBox = document.getElementById('q-feedback');
+      const fbTitle = document.getElementById('q-feedback-title');
+      const fbExp = document.getElementById('q-feedback-exp');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      fbBox.classList.remove('hidden', 'bg-emerald-50', 'bg-amber-50');
+      fbBox.classList.add(isCorrect ? 'bg-emerald-50' : 'bg-amber-50');
+
+      fbTitle.textContent = isCorrect ? I18N[lang].correctTitle : I18N[lang].wrongTitle;
+      fbExp.textContent = qData.explanation[lang];
+
+      const isLastQ = qIndex >= guardian.questions.length - 1;
+      nextBtn.textContent = isLastQ ? I18N[lang].btnFinishGuardian : I18N[lang].btnContinue;
+
+      updateHUD();
+    }
+
+    function nextQuestionStep() {
+      const { guardianId, qIndex } = state.activeQuest;
+      const guardian = MYSTERY_GUARDIANS[guardianId];
+
+      if (qIndex < guardian.questions.length - 1) {
+        playTone('click');
+        state.activeQuest.qIndex += 1;
+        renderQuestQuestion();
+      } else {
+        // Mark Guardian solved!
+        if (!state.solvedGuardians.has(guardianId)) {
+          state.solvedGuardians.add(guardianId);
+          state.stats.score += 50; // Bonus for completing a Guardian shrine
+        }
+        playTone('victory');
+        closeQuestModal();
+        updateHUD();
+        updateQuestChecklist();
+        checkProximity();
+
+        // If all 5 solved, automatically open the Victory Report Card after a tiny moment!
+        if (state.solvedGuardians.size === MYSTERY_GUARDIANS.length) {
+          setTimeout(() => {
+            openTreasureChest();
+          }, 450);
+        }
+      }
+    }
+
+    function openTreasureChest() {
+      state.chestOpened = true;
+      playTone('victory');
+      openStatsModal(true);
+    }
+
+    // ===========================================================
+    // 10. HUD & STATISTICS REPORT CARD
+    // ===========================================================
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.stats.score;
+      document.getElementById('hud-progress').textContent = `${state.solvedGuardians.size}/5`;
+    }
+
+    function updateQuestChecklist() {
+      const container = document.getElementById('mini-quest-checklist');
+      container.innerHTML = MYSTERY_GUARDIANS.map(g => {
+        const done = state.solvedGuardians.has(g.id);
+        return `
+          <span class="px-1.5 py-0.5 rounded-md border border-[#2D3142] ${done ? 'bg-emerald-300 text-emerald-950' : 'bg-slate-100 text-slate-600'}">
+            ${done ? '✅' : g.icon} ${g.shortTitle[state.lang]}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function openStatsModal(isFinalVictory = false) {
+      playTone('click');
+      renderStatsContent(isFinalVictory);
+      document.getElementById('modal-stats').classList.remove('hidden');
+    }
+
+    function closeStatsModal() {
+      playTone('click');
+      document.getElementById('modal-stats').classList.add('hidden');
+    }
+
+    function renderStatsContent(isFinalVictory) {
+      const dict = I18N[state.lang];
+      const lang = state.lang;
+
+      document.getElementById('stats-title').textContent = dict.statsTitle;
+      document.getElementById('stats-badge').textContent = isFinalVictory ? dict.statsSubComplete : dict.statsSubProgress;
+
+      document.getElementById('stats-avatar').innerHTML = getMiniAvatarSVG(state.player.gender);
+      document.getElementById('stats-student-name').textContent = state.player.name;
+      document.getElementById('stats-student-class').textContent = state.player.className;
+      document.getElementById('stats-student-gender').textContent = state.player.gender === 'boy' ? dict.genderBoy : dict.genderGirl;
+
+      // Accuracy & Rank
+      const acc = state.stats.totalAttempts > 0
+        ? Math.round((state.stats.correctAnswers / state.stats.totalAttempts) * 100)
+        : 0;
+
+      let rank = dict.rankNovice;
+      if (state.solvedGuardians.size === 5 && acc >= 80) {
+        rank = dict.rankMaster;
+      } else if (state.solvedGuardians.size >= 3 || acc >= 60) {
+        rank = dict.rankPro;
+      }
+
+      document.getElementById('stats-rank').textContent = rank;
+      document.getElementById('stat-val-score').textContent = state.stats.score;
+      document.getElementById('stat-val-acc').textContent = `${acc}%`;
+      document.getElementById('stat-val-clues').textContent = `${state.solvedGuardians.size} / 5`;
+      document.getElementById('stat-val-time').textContent = formatTime(state.stats.elapsedSeconds);
+
+      // Topic Mastery Bars
+      const barsContainer = document.getElementById('stats-topic-bars');
+      barsContainer.innerHTML = MYSTERY_GUARDIANS.map(g => {
+        const tStat = state.stats.topicStats[g.topicKey];
+        const pct = tStat.total > 0 ? Math.round((tStat.correct / tStat.total) * 100) : 0;
+        const solved = state.solvedGuardians.has(g.id);
+
+        return `
+          <div class="bg-white border-2 border-[#2D3142] rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-1.5">
+              <span class="flex items-center gap-1.5">
+                <span>${g.icon}</span>
+                <span>${g.topicName[lang]}</span>
+              </span>
+              <span class="${solved ? 'text-emerald-700' : 'text-slate-600'}">
+                ${tStat.correct}/${tStat.total} (${pct}%) ${solved ? '⭐' : ''}
+              </span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-[#2D3142]">
+              <div class="h-full transition-all duration-500 ${pct >= 75 ? 'bg-emerald-400' : pct >= 40 ? 'bg-amber-400' : 'bg-sky-400'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Show Play Again button if completed
+      const playAgainBtn = document.getElementById('btn-play-again');
+      if (isFinalVictory || state.solvedGuardians.size === 5) {
+        playAgainBtn.classList.remove('hidden');
+      } else {
+        playAgainBtn.classList.add('hidden');
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function resetGame() {
+      playTone('click');
+      state.solvedGuardians.clear();
+      state.chestOpened = false;
+      state.activeQuest = null;
+      state.player.x = 0.50;
+      state.player.y = 0.56;
+      state.stats = {
+        score: 0,
+        totalAttempts: 0,
+        correctAnswers: 0,
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        topicStats: {
+          elements: { correct: 0, total: 0 },
+          count: { correct: 0, total: 0 },
+          empty: { correct: 0, total: 0 },
+          subset: { correct: 0, total: 0 },
+          complement: { correct: 0, total: 0 }
+        }
+      };
+      closeStatsModal();
+      updateHUD();
+      updateQuestChecklist();
+      checkProximity();
+    }
+
+    // ===========================================================
+    // 11. ANIMATION LOOP INITIALIZATION ON WINDOW LOAD
+    // ===========================================================
+    let lastTimestamp = 0;
+
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      if (state.screen === 'game') {
+        const modalOpen = !document.getElementById('modal-quest').classList.contains('hidden') ||
+                          !document.getElementById('modal-stats').classList.contains('hidden');
+
+        // Update Elapsed Timer
+        if (state.stats.startTime && !state.chestOpened) {
+          state.stats.elapsedSeconds = Math.floor((Date.now() - state.stats.startTime) / 1000);
+          document.getElementById('hud-timer').textContent = formatTime(state.stats.elapsedSeconds);
+        }
+
+        // Player Movement
+        if (!modalOpen) {
+          let dx = 0;
+          let dy = 0;
+          if (state.keys['arrowup'] || state.keys['w'] || state.dpad.up) dy -= 1;
+          if (state.keys['arrowdown'] || state.keys['s'] || state.dpad.down) dy += 1;
+          if (state.keys['arrowleft'] || state.keys['a'] || state.dpad.left) dx -= 1;
+          if (state.keys['arrowright'] || state.keys['d'] || state.dpad.right) dx += 1;
+
+          if (dx !== 0 || dy !== 0) {
+            const len = Math.hypot(dx, dy);
+            dx /= len;
+            dy /= len;
+
+            state.player.x = Math.max(0.08, Math.min(0.92, state.player.x + dx * state.player.speed * dt));
+            state.player.y = Math.max(0.14, Math.min(0.88, state.player.y + dy * state.player.speed * dt));
+            state.player.walkTimer += dt;
+            checkProximity();
+          } else {
+            state.player.walkTimer = 0;
+          }
+        }
+
+        drawRPGWorld(timestamp / 1000);
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      applyLanguage();
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
